@@ -21,11 +21,13 @@ import {
   ThirdPartyAuthAlert,
 } from '../common-components';
 import AccountActivationMessage from './AccountActivationMessage';
-import { getThirdPartyAuthContext } from '../common-components/data/actions';
+import { clearThirdPartyAuthContextErrorMessage, getThirdPartyAuthContext } from '../common-components/data/actions';
 import { thirdPartyAuthContextSelector } from '../common-components/data/selectors';
 import EnterpriseSSO from '../common-components/EnterpriseSSO';
 import ThirdPartyAuth from '../common-components/ThirdPartyAuth';
-import { LEGACY_ACCOUNT_PAGE, PENDING_STATE, RESET_PAGE } from '../data/constants';
+import {
+  LEGACY_ACCOUNT_PAGE, PENDING_STATE, REGISTER_PAGE, RESET_PAGE,
+} from '../data/constants';
 import {
   getActivationStatus,
   getAllPossibleQueryParams,
@@ -34,7 +36,9 @@ import {
   updatePathWithQueryParams,
 } from '../data/utils';
 import ResetPasswordSuccess from '../reset-password/ResetPasswordSuccess';
-import { backupLoginFormBegin, dismissPasswordResetBanner, loginRequest } from './data/actions';
+import {
+  backupLoginForm, backupLoginFormBegin, dismissPasswordResetBanner, loginRequest,
+} from './data/actions';
 import { INVALID_FORM, TPA_AUTHENTICATION_FAILURE } from './data/constants';
 import LoginFailureMessage from './LoginFailure';
 import messages from './messages';
@@ -201,6 +205,15 @@ const LoginPage = ({
     sendTrackEvent('edx.bi.password-reset_form.toggled', { category: 'user-engagement' });
   };
 
+  const handleRegisterClick = () => {
+    sendTrackEvent('edx.bi.register_form.toggled', { category: 'user-engagement' });
+    dispatch(clearThirdPartyAuthContextErrorMessage());
+    dispatch(backupLoginForm());
+  };
+
+  const showRegisterCta = getConfig().ALLOW_PUBLIC_ACCOUNT_CREATION !== false
+    && getConfig().SHOW_REGISTRATION_LINKS !== false;
+
   const {
     provider,
     skipHintedLogin,
@@ -297,6 +310,19 @@ const LoginPage = ({
           >
             {formatMessage(messages['forgot.password'])}
           </Link>
+          {showRegisterCta && (
+            <div className="register-cta" id="register-cta">
+              <p className="register-cta-text">{formatMessage(messages['login.no.account.text'])}</p>
+              <Link
+                id="register-now"
+                className="btn btn-outline-primary btn-block"
+                to={updatePathWithQueryParams(REGISTER_PAGE)}
+                onClick={handleRegisterClick}
+              >
+                {formatMessage(messages['login.register.now.button'])}
+              </Link>
+            </div>
+          )}
           {getConfig().ENABLE_LEGACY_ACCOUNT_FLOW && (
             <Alert variant="info" icon={InfoOutline} className="mt-3 mb-2" id="legacy-account">
               {formatMessage(messages['legacy.account.link.text'], {

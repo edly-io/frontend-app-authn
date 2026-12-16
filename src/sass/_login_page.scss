@@ -1,3 +1,15 @@
 .login-button-width {
     min-width: 6rem;
 }
+
+.register-cta {
+    border-top: 1px solid #e0e0e0;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    text-align: center;
+
+    .register-cta-text {
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+    }
+}
