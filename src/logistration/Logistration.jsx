@@ -133,7 +133,7 @@ const Logistration = ({
                 )
                 : (!isValidTpaHint() && !hideRegistrationLink && (
                   <Tabs
-                    defaultActiveKey={selectedPage}
+                    activeKey={selectedPage}
                     id="controlled-tab"
                     onSelect={(tabKey) => handleOnSelect(tabKey, selectedPage)}
                   >
