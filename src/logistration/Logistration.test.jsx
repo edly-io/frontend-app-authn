@@ -138,6 +138,22 @@ describe('Logistration', () => {
     expect(container.querySelector('LoginPage')).toBeDefined();
   });
 
+  it('should highlight the tab of the page being shown when the page changes', () => {
+    mergeConfig({
+      ALLOW_PUBLIC_ACCOUNT_CREATION: true,
+      SHOW_REGISTRATION_LINKS: true,
+    });
+
+    let props = { selectedPage: LOGIN_PAGE };
+    const { rerender } = render(reduxWrapper(<Logistration {...props} />));
+    expect(screen.getByRole('tab', { name: 'Sign in' }).getAttribute('aria-selected')).toEqual('true');
+
+    props = { selectedPage: REGISTER_PAGE };
+    rerender(reduxWrapper(<Logistration {...props} />));
+    expect(screen.getByRole('tab', { name: 'Register' }).getAttribute('aria-selected')).toEqual('true');
+    expect(screen.getByRole('tab', { name: 'Sign in' }).getAttribute('aria-selected')).toEqual('false');
+  });
+
   it('should render login/register headings when show registration links is disabled', () => {
     mergeConfig({
       SHOW_REGISTRATION_LINKS: false,
