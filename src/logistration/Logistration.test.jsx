@@ -4,7 +4,9 @@ import { getConfig, mergeConfig } from '@edx/frontend-platform';
 import { sendPageEvent, sendTrackEvent } from '@edx/frontend-platform/analytics';
 import { configure, IntlProvider } from '@edx/frontend-platform/i18n';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import {
+  MemoryRouter, Route, Routes,
+} from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 
 import Logistration from './Logistration';
@@ -136,6 +138,48 @@ describe('Logistration', () => {
     const { container } = render(reduxWrapper(<Logistration {...props} />));
 
     expect(container.querySelector('LoginPage')).toBeDefined();
+  });
+
+  it('should stay on the register page when Register now is clicked after switching tabs', () => {
+    mergeConfig({
+      ALLOW_PUBLIC_ACCOUNT_CREATION: true,
+      SHOW_REGISTRATION_LINKS: true,
+    });
+
+    render(
+      <IntlProvider locale="en">
+        <MemoryRouter initialEntries={[REGISTER_PAGE]}>
+          <Provider store={store}>
+            <Routes>
+              <Route path={REGISTER_PAGE} element={<Logistration selectedPage={REGISTER_PAGE} />} />
+              <Route path={LOGIN_PAGE} element={<Logistration selectedPage={LOGIN_PAGE} />} />
+            </Routes>
+          </Provider>
+        </MemoryRouter>
+      </IntlProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Sign in' }));
+    fireEvent.click(screen.getByText('Register now'));
+
+    expect(screen.getByRole('tab', { name: 'Register' }).getAttribute('aria-selected')).toEqual('true');
+    expect(screen.queryByText('Register now')).toBeNull();
+  });
+
+  it('should highlight the tab of the page being shown when the page changes', () => {
+    mergeConfig({
+      ALLOW_PUBLIC_ACCOUNT_CREATION: true,
+      SHOW_REGISTRATION_LINKS: true,
+    });
+
+    let props = { selectedPage: LOGIN_PAGE };
+    const { rerender } = render(reduxWrapper(<Logistration {...props} />));
+    expect(screen.getByRole('tab', { name: 'Sign in' }).getAttribute('aria-selected')).toEqual('true');
+
+    props = { selectedPage: REGISTER_PAGE };
+    rerender(reduxWrapper(<Logistration {...props} />));
+    expect(screen.getByRole('tab', { name: 'Register' }).getAttribute('aria-selected')).toEqual('true');
+    expect(screen.getByRole('tab', { name: 'Sign in' }).getAttribute('aria-selected')).toEqual('false');
   });
 
   it('should render login/register headings when show registration links is disabled', () => {
