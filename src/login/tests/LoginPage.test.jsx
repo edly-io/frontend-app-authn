@@ -11,7 +11,9 @@ import { MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 
 import { COMPLETE_STATE, LOGIN_PAGE, PENDING_STATE } from '../../data/constants';
-import { backupLoginFormBegin, dismissPasswordResetBanner, loginRequest } from '../data/actions';
+import {
+  backupLoginForm, backupLoginFormBegin, dismissPasswordResetBanner, loginRequest,
+} from '../data/actions';
 import { INTERNAL_SERVER_ERROR } from '../data/constants';
 import LoginPage from '../LoginPage';
 
@@ -835,5 +837,43 @@ describe('LoginPage', () => {
     const { container } = render(reduxWrapper(<LoginPage {...props} />));
     expect(container.querySelector('input#emailOrUsername').value).toEqual('john_doe');
     expect(container.querySelector('input#password').value).toEqual('test-password');
+  });
+
+  // ******** test register call to action ********
+
+  describe('register call to action', () => {
+    beforeEach(() => {
+      mergeConfig({ ALLOW_PUBLIC_ACCOUNT_CREATION: true, SHOW_REGISTRATION_LINKS: true });
+    });
+
+    it('should show the register button linking to the register page', () => {
+      render(reduxWrapper(<LoginPage {...props} />));
+      expect(screen.getByText("Don't have an account?")).toBeTruthy();
+      const link = screen.getByText('Register now', { selector: '#register-now' });
+      expect(link.getAttribute('href')).toMatch(/^\/register(\?.*)?$/);
+    });
+
+    it('should send track event and back up the form when register button is clicked', () => {
+      store.dispatch = jest.fn(store.dispatch);
+      render(reduxWrapper(<LoginPage {...props} />));
+      fireEvent.click(screen.getByText('Register now', { selector: '#register-now' }));
+
+      expect(sendTrackEvent).toHaveBeenCalledWith('edx.bi.register_form.toggled', { category: 'user-engagement' });
+      expect(store.dispatch).toHaveBeenCalledWith(backupLoginForm());
+    });
+
+    it('should hide the register button when registration links are disabled', () => {
+      mergeConfig({ SHOW_REGISTRATION_LINKS: false });
+      const { container } = render(reduxWrapper(<LoginPage {...props} />));
+      expect(container.querySelector('#register-now')).toBeNull();
+      mergeConfig({ SHOW_REGISTRATION_LINKS: true });
+    });
+
+    it('should hide the register button when public account creation is disabled', () => {
+      mergeConfig({ ALLOW_PUBLIC_ACCOUNT_CREATION: false });
+      const { container } = render(reduxWrapper(<LoginPage {...props} />));
+      expect(container.querySelector('#register-now')).toBeNull();
+      mergeConfig({ ALLOW_PUBLIC_ACCOUNT_CREATION: true });
+    });
   });
 });

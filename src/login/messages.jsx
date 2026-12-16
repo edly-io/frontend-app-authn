@@ -27,6 +27,16 @@ const messages = defineMessages({
     defaultMessage: 'Forgot password',
     description: 'Button text for forgot password',
   },
+  'login.no.account.text': {
+    id: 'login.no.account.text',
+    defaultMessage: "Don't have an account?",
+    description: 'Text above the register button on the login page',
+  },
+  'login.register.now.button': {
+    id: 'login.register.now.button',
+    defaultMessage: 'Register now',
+    description: 'Button on the login page that opens the registration page',
+  },
   'legacy.account.link.text': {
     id: 'legacy.account.link.text',
     defaultMessage: 'Already have an account on <old>Old Rwaq platform</old>?<nl></nl>Click <here>here</here> to set your password.',
