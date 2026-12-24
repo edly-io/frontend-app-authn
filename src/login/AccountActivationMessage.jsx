@@ -16,7 +16,11 @@ const AccountActivationMessage = ({ messageType }) => {
     return null;
   }
 
-  const variant = messageType === ACCOUNT_ACTIVATION_MESSAGE.ERROR ? 'danger' : messageType;
+  const variantMapping = {
+    [ACCOUNT_ACTIVATION_MESSAGE.ERROR]: 'danger',
+    [ACCOUNT_ACTIVATION_MESSAGE.PENDING]: 'info',
+  };
+  const variant = variantMapping[messageType] || messageType;
   const activationOrConfirmation = getConfig().MARKETING_EMAILS_OPT_IN ? 'confirmation' : 'activation';
   const iconMapping = {
     [ACCOUNT_ACTIVATION_MESSAGE.SUCCESS]: CheckCircle,
@@ -29,6 +33,11 @@ const AccountActivationMessage = ({ messageType }) => {
     case ACCOUNT_ACTIVATION_MESSAGE.SUCCESS: {
       heading = formatMessage(messages[`account.${activationOrConfirmation}.success.message.title`]);
       activationMessage = <span>{formatMessage(messages[`account.${activationOrConfirmation}.success.message`])}</span>;
+      break;
+    }
+    case ACCOUNT_ACTIVATION_MESSAGE.PENDING: {
+      heading = formatMessage(messages['account.activation.pending.message.title']);
+      activationMessage = <span>{formatMessage(messages['account.activation.pending.message'])}</span>;
       break;
     }
     case ACCOUNT_ACTIVATION_MESSAGE.INFO: {

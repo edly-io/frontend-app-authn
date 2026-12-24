@@ -85,6 +85,16 @@ const messages = defineMessages({
     defaultMessage: 'You will now receive email updates and alerts from us related to the courses you are enrolled in. Sign in to continue.',
     description: 'Message show to learners when their account has been activated successfully',
   },
+  'account.activation.pending.message.title': {
+    id: 'account.activation.pending.message.title',
+    defaultMessage: 'Check your email to activate your account.',
+    description: 'Title shown on the login page after registration while the account still needs activating',
+  },
+  'account.activation.pending.message': {
+    id: 'account.activation.pending.message',
+    defaultMessage: "We've sent an activation link to the email address you registered with; follow it, then sign in.",
+    description: 'Message shown on the login page after registration while the account still needs activating',
+  },
   'account.activation.info.message': {
     id: 'account.activation.info.message',
     defaultMessage: 'This account has already been activated.',

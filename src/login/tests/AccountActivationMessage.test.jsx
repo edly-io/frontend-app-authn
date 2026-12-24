@@ -29,6 +29,22 @@ describe('AccountActivationMessage', () => {
     ).textContent).toBe(expectedMessage);
   });
 
+  it('should match account activation pending message', () => {
+    render(
+      <IntlProvider locale="en">
+        <AccountActivationMessage messageType={ACCOUNT_ACTIVATION_MESSAGE.PENDING} />
+      </IntlProvider>,
+    );
+
+    const expectedMessage = 'Check your email to activate your account.'
+                            + "We've sent an activation link to the email address you registered with; "
+                            + 'follow it, then sign in.';
+    const alert = screen.getByText('', { selector: '#account-activation-message' });
+
+    expect(alert.textContent).toBe(expectedMessage);
+    expect(alert.classList.contains('alert-info')).toBe(true);
+  });
+
   it('should match account activated success message', () => {
     render(
       <IntlProvider locale="en">

@@ -270,6 +270,18 @@ describe('LoginPage', () => {
     ).textContent).toEqual('pending');
   });
 
+  it('should show the activation pending alert when activation_required is in the query params', () => {
+    delete window.location;
+    window.location = { href: getConfig().BASE_URL, search: '?activation_required=1&next=%2Fcourses' };
+
+    render(reduxWrapper(<LoginPage {...props} />));
+
+    expect(screen.getByText(
+      '',
+      { selector: '#account-activation-message' },
+    ).textContent).toContain('Check your email to activate your account.');
+  });
+
   it('should show forgot password link', () => {
     render(reduxWrapper(<LoginPage {...props} />));
 

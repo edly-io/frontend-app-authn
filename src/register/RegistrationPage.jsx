@@ -313,7 +313,7 @@ const RegistrationPage = (props) => {
           registrationEmbedded={registrationEmbedded}
           redirectToProgressiveProfilingPage={
             getConfig().ENABLE_PROGRESSIVE_PROFILING_ON_AUTHN && !twoStep.enabled
-            && !!Object.keys(optionalFields.fields).length
+            && !!Object.keys(optionalFields.fields).length && !!registrationResult.authenticatedUser
           }
         />
         {autoSubmitRegForm && !errorCode.type ? (

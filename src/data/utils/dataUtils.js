@@ -1,6 +1,7 @@
 // Utility functions
 import * as QueryString from 'query-string';
 
+import { ACCOUNT_ACTIVATION_MESSAGE } from '../../login/data/constants';
 import { AUTH_PARAMS, PANEL_TRACK_VALUE, TRACK_PARAM } from '../constants';
 
 export const getTpaProvider = (tpaHintProvider, primaryProviders, secondaryProviders) => {
@@ -64,7 +65,11 @@ export const getAllPossibleQueryParams = (locationURl = null) => {
 export const getActivationStatus = () => {
   const params = QueryString.parse(window.location.search);
 
-  return params.account_activation_status;
+  if (params.account_activation_status) {
+    return params.account_activation_status;
+  }
+
+  return params.activation_required === '1' ? ACCOUNT_ACTIVATION_MESSAGE.PENDING : undefined;
 };
 
 export const isScrollBehaviorSupported = () => 'scrollBehavior' in document.documentElement.style;
