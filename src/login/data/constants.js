@@ -18,4 +18,5 @@ export const ACCOUNT_ACTIVATION_MESSAGE = {
   INFO: 'info',
   SUCCESS: 'success',
   ERROR: 'error',
+  PENDING: 'pending',
 };

@@ -551,6 +551,7 @@ describe('RegistrationPage', () => {
           ...initialState.register,
           registrationResult: {
             success: true,
+            authenticatedUser: { username: 'test', userId: 1 },
           },
         },
         commonComponents: {
@@ -570,6 +571,40 @@ describe('RegistrationPage', () => {
         </Router>,
       ));
       expect(mockNavigate).toHaveBeenCalledWith(AUTHN_PROGRESSIVE_PROFILING);
+    });
+
+    it('should follow the redirect url instead of progressive profiling when no user is authenticated', () => {
+      mergeConfig({
+        ENABLE_PROGRESSIVE_PROFILING_ON_AUTHN: true,
+      });
+      const loginUrl = 'https://test.com/login?activation_required=1';
+      store = mockStore({
+        ...initialState,
+        register: {
+          ...initialState.register,
+          registrationResult: {
+            success: true,
+            redirectUrl: loginUrl,
+          },
+        },
+        commonComponents: {
+          ...initialState.commonComponents,
+          optionalFields: {
+            extended_profile: [],
+            fields: {
+              level_of_education: { name: 'level_of_education', error_message: false },
+            },
+          },
+        },
+      });
+      mockNavigate.mockClear();
+      delete window.location;
+      window.location = { href: getConfig().BASE_URL };
+
+      render(routerWrapper(reduxWrapper(<RegistrationPage {...props} />)));
+
+      expect(mockNavigate).not.toHaveBeenCalledWith(AUTHN_PROGRESSIVE_PROFILING);
+      expect(window.location.href).toBe(loginUrl);
     });
 
     // ******** miscellaneous tests ********
@@ -717,6 +752,7 @@ describe('RegistrationPage', () => {
           ...initialState.register,
           registrationResult: {
             success: true,
+            authenticatedUser: { username: 'test', userId: 1 },
           },
         },
         commonComponents: {
